@@ -19,7 +19,7 @@ tied. Being shown first may be worth more than the gap between neighbours. A
 board can look decisive because a handful of people voted a great many times.
 arenakit takes the votes, fits the same Bradley-Terry model the leaderboards
 use, and reports which parts of the published order the evidence actually
-carries — with an interval on every number and a flag only when the evidence
+carries, with an interval on every number and a flag only when the evidence
 clears a stated bar.
 
 ## The audit in one table
@@ -47,8 +47,8 @@ a board here that makes it fire, and the clean board fires nothing.
 
 The two figures are the same thin board seen two ways: on the left of each, six
 models whose intervals overlap into two tiers; on the right, the gap between
-each pair of neighbours measured against the evidence needed to call it real —
-once on its own, and once with the whole board's worth of comparisons taken into
+each pair of neighbours measured against the evidence needed to call it real,
+once on its own and once with the whole board's worth of comparisons taken into
 account.
 
 `make results` regenerates the table, the [full report](https://github.com/mohammadi-hadi/arenakit/blob/main/results/report.md) and
@@ -65,13 +65,13 @@ fails if a committed number differs from what the code produces.
 - **1 of 54 neighbouring pairs is separated** once the 54 comparisons are
   controlled for together; 5 are separated judged one at a time. Only the top
   model is distinguishable from its neighbour. The other 54 models form a
-  single block the votes cannot order — which is not the same as saying the
+  single block the votes cannot order, which is not the same as saying the
   order is wrong, only that these votes do not establish it.
 - **Closing the median unresolved gap would take roughly 8.9 million votes** at
   this design, against the 106 thousand collected. For most neighbouring pairs
   the honest reading is that they are tied.
 - **The median model's 95% rank interval spans 7 ranks**, and
-  `gemma-2-9b-it-simpo` — 468 battles — spans 16.
+  `gemma-2-9b-it-simpo` (468 battles) spans 16.
 - **Position matters, and it does not matter.** The model shown first wins
   49.53% of 65,418 decisive battles. The interval on the fitted advantage,
   [-0.021, -0.001] in log-odds, excludes zero, so at this sample size the effect
@@ -82,7 +82,7 @@ fails if a committed number differs from what the code produces.
 - **Clustering the bootstrap on voters widens standard errors by 1.03x.** The
   busiest 1% of the 49,382 voters cast 16% of all votes, so the concern is
   well founded, but on this data the usual battle-level bootstrap is close
-  enough. That is a finding, not an assumption — and it is the kind of thing
+  enough. That is a finding, not an assumption, and it is the kind of thing
   worth checking rather than asserting either way.
 - **38.4% of votes are ties**, and the ranking survives dropping them or
   modelling them (Rao-Kupper theta 2.35) instead of splitting them.
@@ -105,7 +105,7 @@ the same models and the same questions. Committed results:
   the humans reached one.
 - **And it produces exactly the human leaderboard.** Kendall tau between the
   two orders is +1.00. Judge noise that looks disqualifying one comparison at a
-  time averages out of a six-model ranking — which is a reason to be careful
+  time averages out of a six-model ranking, which is a reason to be careful
   about what a leaderboard proves, in both directions.
 - The judge's verdicts are correlated within question: resampling questions
   rather than verdicts widens its intervals by 1.48x. The human votes, spread
@@ -169,7 +169,7 @@ print(to_elo(fit.scores)) # the same scores in the usual leaderboard units
 Thresholds are named constants in
 [`src/arenakit/probes.py`](https://github.com/mohammadi-hadi/arenakit/blob/main/src/arenakit/probes.py); the table above is a
 description of that file, not a second source of truth. A probe that cannot
-answer its question says so and skips — for instance, the position probes stand
+answer its question says so and skips. For instance, the position probes stand
 down when the data records which model *sorts* first rather than which was
 *shown* first, which is exactly what MT-Bench's GPT-4 split does.
 
@@ -205,8 +205,8 @@ bootstrap resample therefore costs three weighted `bincount` calls plus an
 iteration on a 55x55 matrix, and two thousand resamples over a hundred thousand
 battles take seconds rather than an afternoon.
 
-**The default resampling is the most conservative the data allows** — voters if
-they are recorded, then prompts, then battles — because treating correlated
+**The default resampling is the most conservative the data allows** (voters if
+they are recorded, then prompts, then battles), because treating correlated
 votes as independent is the commoner mistake and the quieter one. When the
 chosen column has too few distinct values to resample, the audit drops to a
 coarser scheme and says so, rather than reporting the zero-width intervals a
@@ -218,8 +218,8 @@ that direction, and any number printed for the gap comes from the prior.
 `run_audit` keeps the largest connected group, reports what it dropped, and
 `fit_bt` raises rather than returning a number nobody should use.
 
-**Ties arrive as one outcome on purpose.** Real boards ship richer tie labels —
-"both bad", "both good", "inconsistent" — and collapsing them changes the
+**Ties arrive as one outcome on purpose.** Real boards ship richer tie labels
+("both bad", "both good", "inconsistent"), and collapsing them changes the
 ranking, so the loader refuses to guess and asks you to map them yourself. Both
 case studies show the mapping in their source.
 
@@ -252,23 +252,23 @@ when it does not exist.
 ## Related work
 
 - Bradley and Terry (1952), *Rank Analysis of Incomplete Block Designs*
-  ([doi:10.2307/2334029](https://doi.org/10.2307/2334029)) — the model.
+  ([doi:10.2307/2334029](https://doi.org/10.2307/2334029)): the model.
 - Rao and Kupper (1967), *Ties in Paired-Comparison Experiments*
-  ([doi:10.1080/01621459.1967.10482901](https://doi.org/10.1080/01621459.1967.10482901))
-  — the tie model used here.
+  ([doi:10.1080/01621459.1967.10482901](https://doi.org/10.1080/01621459.1967.10482901)):
+  the tie model used here.
 - Hunter (2004), *MM algorithms for generalized Bradley-Terry models*
-  ([doi:10.1214/aos/1079120141](https://doi.org/10.1214/aos/1079120141)) — the
+  ([doi:10.1214/aos/1079120141](https://doi.org/10.1214/aos/1079120141)): the
   fitting algorithm, including the position and tie extensions.
 - Ford (1957), *Solution of a Ranking Problem from Binary Comparisons*
-  ([doi:10.2307/2308513](https://doi.org/10.2307/2308513)) — when a finite
+  ([doi:10.2307/2308513](https://doi.org/10.2307/2308513)): when a finite
   estimate exists at all.
 - Chiang et al. (2024), *Chatbot Arena: An Open Platform for Evaluating LLMs by
-  Human Preference* ([arXiv:2403.04132](https://arxiv.org/abs/2403.04132)) —
+  Human Preference* ([arXiv:2403.04132](https://arxiv.org/abs/2403.04132)):
   the leaderboard this package audits.
 - Zheng et al. (2023), *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*
-  ([arXiv:2306.05685](https://arxiv.org/abs/2306.05685)) — the source of the
+  ([arXiv:2306.05685](https://arxiv.org/abs/2306.05685)): the source of the
   human and GPT-4 judgments, and of the position-bias measurement.
-- Westfall and Young (1993), *Resampling-Based Multiple Testing* — the max-t
+- Westfall and Young (1993), *Resampling-Based Multiple Testing*: the max-t
   idea behind the simultaneous critical value.
 
 ## Part of evalstack
