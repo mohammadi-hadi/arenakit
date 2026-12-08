@@ -289,6 +289,8 @@ and the two chains that run end to end.
 }
 ```
 
+Written by [Hadi Mohammadi](https://mohammadi.cv).
+
 ## License
 
 MIT
